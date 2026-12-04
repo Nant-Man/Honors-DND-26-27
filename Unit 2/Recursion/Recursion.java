@@ -6,6 +6,10 @@ public class Recursion {
 	// but in reverse
 	public static void printListInReverse(ListNode head) {
 		// base case is at end, where print just tail value
+		if (head == null) {
+			System.out.print("");
+			return;
+		}
 		if (head.getNext() == null) {
 			System.out.print(head.getValue());
 			return;
@@ -25,17 +29,19 @@ public class Recursion {
 	public static void infect(String[][] grid, int r, int c) {
 		// call infect for the surroundings if they can be infected
 		// end is when none of the surroundings can be infected
-
-		if (!(r + 1 < grid.length)) {
+		if (grid == null) {
+			throw new NullPointerException();
+		}
+		if (!(r < grid.length)) {
 			return;
 		}
-		if (!(0 <= r - 1)) {
+		if (!(0 <= r)) {
 			return;
 		}
-		if (!(c + 1 < grid[0].length)) {
+		if (!(c < grid[r].length)) {
 			return;
 		}
-		if (!(0 <= c - 1)) {
+		if (!(0 <= c)) {
 			return;
 		}
 		String currentValue = grid[r][c];
@@ -70,11 +76,15 @@ public class Recursion {
 		// how many nonconsec subsets in 1...n-1 don't include n-1?
 		// that's just nonconsec 1...n-2
 
+		// 0 -> 1 ({})
 		// 1 -> 2 ({} {1})
 		// 2 -> 3 ({} {1} {2})
 		// 3 -> 5 ({} {1} {2} {3} {1, 3})
 		// 4 -> 8 ({} {1} {2} {3} {1, 3} {4} {1, 4} {2, 4})
 		
+		if (n == 0) {
+			return 1;
+		}
 		if (n == 1) {
 			return 2;
 		}
@@ -90,6 +100,11 @@ public class Recursion {
 	// Precondition: n > 0
 	public static long countWaysToJumpUpStairs(int n) {
 		// add ways if subtract 1, 2, 3 for stairs taken for the last time
+		// 4: 1-1-1-1, 1-1-2, 1-2-1, 2-1-1, 2-2, 3-1, 1-3
+		// n = 0 case???
+		if (n == 0) {
+			return 1;
+		}
 		if (n == 1) {
 			return 1;
 		}
@@ -119,6 +134,9 @@ public class Recursion {
 	// Order is your choice
 	// Precondition: String str has NO repeated characters
 	public static void printSubsets(String str) {
+		if (str == null) {
+			throw new NullPointerException();
+		}
 		// each char in str is either there or not
 		// print current and subset of all one smaller?
 		// this method won't work since duplicates of smaller ones eventually
@@ -132,7 +150,10 @@ public class Recursion {
 		getNewIndexLists(new int[0], str);
 	}
 
-	public static void getNewIndexLists(int[] indexList, String str) {
+	// what does: prints specified subset, then recursively adds next char for new subsets
+	// in: int[] indexList specifying order of chars from String str
+	// out: recursive calls for printing and generating new indexLists for new subsets
+	private static void getNewIndexLists(int[] indexList, String str) {
 		printSubsetByIndexList(indexList, str);
 		if (indexList.length == 0) {
 			for (int i = 0; i < str.length(); i++) {
@@ -154,7 +175,10 @@ public class Recursion {
 		}
 	}
 
-	public static void printSubsetByIndexList(int[] indices, String str) {
+	// what does: prints out specified subset by list on indices
+	// in: int[] indices specifying order of chars from String str
+	// out: just print specified subset, no return
+	private static void printSubsetByIndexList(int[] indices, String str) {
 		StringBuilder subset = new StringBuilder();
 		for (int i : indices) {
 			subset.append(str.charAt(i));
@@ -169,6 +193,9 @@ public class Recursion {
 	// Order is your choice
 	// Precondition: 	String str has no repeated characters
 	public static void printPermutations(String str) {
+		if (str == null) {
+			throw new NullPointerException();
+		}
 		// permute a list of indices 0...str.length()-1?
 
 		createPermIndexLists(new int[0], str);
@@ -224,6 +251,12 @@ public class Recursion {
 		// split list until sorted len=1, then combine sorted lists
 		// combine(sort(first), sort(second))
 		// want a method that takes in a list and combines the two mergesorted halves
+		if (ints == null) {
+			throw new NullPointerException();
+		}
+		if (ints.length == 0) {
+			return;
+		}
 		int[] sortedList = mergeSortSection(ints);
 		for (int i = 0; i < ints.length; i++) {
 			ints[i] = sortedList[i];
@@ -281,14 +314,53 @@ public class Recursion {
 	// honestly forgot about ArrayList, makes this one easier to do
 	public static void quickSort(int[] ints) {
 		// pivot divide recombine
-		
+		if (ints == null) {
+			throw new NullPointerException();
+		}
+		if (ints.length == 0) {
+			return;
+		}
+		ArrayList<Integer> arrayListInts = new ArrayList<Integer>();
+		for (int i : ints) {
+			arrayListInts.add(new Integer(i));
+		}
+		quickSortSection(arrayListInts);
+		for (int i = 0; i < arrayListInts.size(); i++) {
+			ints[i] = arrayListInts.get(i);
+		}
 	}
 
-	private static ArrayList<Integer> quickSortSection(ArrayList<Integer> ints) {
+	// quicksorts, but with ArrayList to make it easier
+	// in: arrayList of ints to be sorted
+	// out: nothing returned, but input list should end up sorted
+	private static void quickSortSection(ArrayList<Integer> ints) {
 		if (ints.size() <= 1) {
-			return ints;
+			return;
 		}
-
+		Integer pivot = ints.get(ints.size() / 2);
+		ArrayList<Integer> smaller = new ArrayList<Integer>();
+		ArrayList<Integer> bigger = new ArrayList<Integer>();
+		for (int i = 0; i < ints.size(); i++) {
+			if (i == ints.size() / 2) {
+				continue;
+			}
+			Integer currentNum = ints.get(i);
+			if (currentNum < pivot) {
+				smaller.add(currentNum);
+			} else {
+				bigger.add(currentNum);
+			}
+		}
+		quickSortSection(smaller);
+		quickSortSection(bigger);
+		ints.clear();
+		ints.addAll(smaller);
+		ints.add(pivot);
+		ints.addAll(bigger);
+		// ArrayList<Integer> quickSorted = smaller;
+		// quickSorted.add(pivot);
+		// quickSorted.addAll(bigger);
+		// return quickSorted;
 	}
 
 	// Prints a sequence of moves (one on each line) to complete a Towers of Hanoi problem:
@@ -303,8 +375,11 @@ public class Recursion {
 			// to move bottom of 0->2: move pyramid above to 1, then free to move 0->2
 			// then after, pyramid on 1 to 2
 		// sD = 3: 0->2, 0->1, 2->1, 0->2, 1->0, 1->2, 0->2
-			// first 3 move 2-py to 1, 0->2 is bottom->2, rest is 2-py to 
+			// first 3 move 2-py to 1, 0->2 is bottom->2, rest is 2-py to 2
 		// need method move pyramid with n disks from min size to n to target tower
+		if (startingDisks <= 0) {
+			return;
+		}
 		movePyramid(0, 2, startingDisks);
 	}
 
@@ -313,11 +388,11 @@ public class Recursion {
 	// in: int fromTower where pyramid is located, int toTower where to move it, int numDisks for size of pyramid
 	// out: print steps to move that pyramid
 	private static void movePyramid(int fromTower, int toTower, int numDisks) {
-		int unusedTower = 0 + 1 + 2 - fromTower - toTower;
 		if (numDisks == 1) {
 			System.out.println(fromTower + " -> " + toTower);
 			return;
 		}
+		int unusedTower = 0 + 1 + 2 - fromTower - toTower;
 		movePyramid(fromTower, unusedTower, numDisks - 1);
 		System.out.println(fromTower + " -> " + toTower);
 		movePyramid(unusedTower, toTower, numDisks - 1);
@@ -345,6 +420,9 @@ public class Recursion {
 
 	// didn't need helper stuff?
 	public static int scavHunt(int[] times, int[] points) {
+		if (times == null || points == null) {
+			throw new NullPointerException();
+		}
 		if (times.length == 0) {
 			return 0;
 		}
