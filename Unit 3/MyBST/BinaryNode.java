@@ -39,14 +39,29 @@ public class BinaryNode<E extends Comparable<E>> {
 		this.value = value;
 	}
 
+	private void updateHeight() {
+		if (isLeaf()) {
+			height = 0;
+		} else if (right == null) {
+			height = left.getHeight() + 1;
+		} else if (left == null) {
+			height = right.getHeight() + 1;
+		} else {
+			height = Math.max(left.getHeight(), right.getHeight()) + 1;
+		}
+		if (parent != null) {
+			parent.updateHeight();
+		}
+	}
+
 	public void setLeft(BinaryNode<E> left) {
 		this.left = left;
-		//YOU CODE: Update height
+		updateHeight();
 	}
 
 	public void setRight(BinaryNode<E> right) {
 		this.right = right;
-		//YOU CODE: Update height
+		updateHeight();
 	}
 
 	public void setParent(BinaryNode<E> parent) {
